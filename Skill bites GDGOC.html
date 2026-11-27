@@ -1,0 +1,1414 @@
+<!DOCTYPE html>
+<html lang="id" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Skill Bites: Kalkulus Dasar — Integral</title>
+
+  <!-- Memuat Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Memuat Google Fonts bergaya tulisan kapur papan tulis & teks yang mudah dibaca -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Architects+Daughter&family=Caveat:wght@600;700&family=Patrick+Hand&family=Permanent+Marker&display=swap"
+    rel="stylesheet"
+  />
+
+  <!-- Konfigurasi Tailwind untuk font & palet warna kapur -->
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            chalkTitle: ['"Permanent Marker"', 'cursive'],
+            chalkHeading: ['"Architects Daughter"', 'cursive'],
+            chalkHand: ['"Caveat"', 'cursive'],
+            chalkBody: ['"Patrick Hand"', 'cursive'],
+          },
+          colors: {
+            boardDark: '#1b1f23',
+            boardSlate: '#24292e',
+            chalkWhite: '#f5f7f8',
+            chalkYellow: '#fde047',
+            chalkBlue: '#7dd3fc',
+            chalkPink: '#fda4af',
+            chalkGreen: '#86efac',
+            chalkOrange: '#fdba74',
+          },
+        },
+      },
+    };
+  </script>
+
+  <style>
+    /* Tekstur papan tulis gelap realistis dengan efek debu kapur halus */
+    body {
+      background-color: #181c20;
+      background-image:
+        radial-gradient(ellipse at 18% 12%, rgba(255, 255, 255, 0.065) 0%, transparent 45%),
+        radial-gradient(ellipse at 82% 28%, rgba(255, 255, 255, 0.05) 0%, transparent 50%),
+        radial-gradient(ellipse at 50% 65%, rgba(255, 255, 255, 0.045) 0%, transparent 55%),
+        radial-gradient(ellipse at 20% 90%, rgba(255, 255, 255, 0.05) 0%, transparent 40%),
+        linear-gradient(180deg, #1b2024 0%, #23282e 45%, #191d21 100%);
+      color: #f5f7f8;
+      overflow-x: hidden;
+    }
+
+    /* Efek bayangan lembut khas goresan kapur */
+    .chalk-text-shadow {
+      text-shadow: 0 0 2px rgba(255, 255, 255, 0.32), 1px 1px 0 rgba(0, 0, 0, 0.45);
+    }
+
+    /* Garis tepi putus-putus bergaya gambar tangan di papan tulis */
+    .chalk-card {
+      background: rgba(20, 24, 28, 0.45);
+      border: 2px dashed rgba(245, 247, 248, 0.32);
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35), inset 0 0 24px rgba(255, 255, 255, 0.03);
+    }
+
+    /* Styling MathML agar simbol integral, pecahan, dan pangkat tajam & rapi */
+    math {
+      font-family: 'Cambria Math', 'STIX Two Math', 'Times New Roman', serif;
+      font-size: 1.25em;
+    }
+
+    /* Animasi lembut saat pembahasan latihan ditampilkan */
+    @keyframes fadeSlideIn {
+      from {
+        opacity: 0;
+        transform: translateY(-8px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+    .animate-chalk-reveal {
+      animation: fadeSlideIn 0.35s ease-out forwards;
+    }
+  </style>
+</head>
+
+<body class="font-chalkBody antialiased selection:bg-chalkYellow/30 selection:text-chalkWhite min-h-screen relative">
+  <!-- Lapisan tekstur bintik kapur menggunakan SVG inline (tanpa gambar eksternal/base64) -->
+  <svg
+    class="pointer-events-none fixed inset-0 w-full h-full opacity-[0.09] z-0"
+    aria-hidden="true"
+  >
+    <filter id="chalkNoise">
+      <feTurbulence type="fractalNoise" baseFrequency="0.82" numOctaves="3" stitchTiles="stitch" />
+      <feColorMatrix type="saturate" values="0" />
+    </filter>
+    <rect width="100%" height="100%" filter="url(#chalkNoise)" />
+  </svg>
+
+  <!-- Navigasi Cepat Melayang (memudahkan presenter berpindah bagian saat Skill Bites) -->
+  <nav
+    class="sticky top-0 z-40 backdrop-blur-md bg-[#181c20]/85 border-b border-white/15 px-4 py-3"
+    aria-label="Navigasi Materi"
+  >
+    <div class="max-w-6xl mx-auto flex flex-wrap items-center justify-between gap-3">
+      <a href="#beranda" class="font-chalkTitle text-lg sm:text-xl tracking-wide text-chalkWhite hover:text-chalkYellow transition">
+        ∫ SKILL BITES
+      </a>
+      <div class="flex flex-wrap items-center gap-2 sm:gap-4 text-sm sm:text-base">
+        <a href="#pengenalan" class="px-3 py-1.5 rounded-xl hover:bg-white/10 text-chalkWhite/90 hover:text-chalkYellow transition">
+          1. Integral &amp; Turunan
+        </a>
+        <a href="#visualisasi" class="px-3 py-1.5 rounded-xl hover:bg-white/10 text-chalkWhite/90 hover:text-chalkBlue transition">
+          2. Simulasi Kurva
+        </a>
+        <a href="#rumus" class="px-3 py-1.5 rounded-xl hover:bg-white/10 text-chalkWhite/90 hover:text-chalkGreen transition">
+          3. Rumus &amp; Contoh
+        </a>
+        <a href="#latihan" class="px-3 py-1.5 rounded-xl bg-chalkYellow/15 border border-chalkYellow/50 text-chalkYellow hover:bg-chalkYellow/25 transition">
+          4. Latihan Soal
+        </a>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Kontainer Utama Halaman -->
+  <main class="relative z-10 max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 pb-20">
+
+    <!-- =================================================================== -->
+    <!-- BAGIAN 0: HERO / PEMBUKA BERGAYA PAPAN TULIS                        -->
+    <!-- =================================================================== -->
+    <header id="beranda" class="relative py-16 sm:py-24 text-center overflow-hidden">
+      <!-- Doodle kapur kiri atas (mirip referensi: a + 0 = a) -->
+      <div class="hidden md:block absolute top-8 left-4 text-chalkWhite/60 font-chalkHand text-3xl -rotate-6 select-none">
+        a + 0 = a
+      </div>
+
+      <!-- Doodle kapur kanan atas (sketsa prisma & rumus) -->
+      <svg
+        class="hidden md:block absolute top-6 right-4 w-40 h-28 text-chalkWhite/60 select-none"
+        viewBox="0 0 180 120"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+        aria-hidden="true"
+      >
+        <!-- Sketsa prisma segitiga -->
+        <polygon points="25,70 65,70 25,28" />
+        <polygon points="105,46 145,46 105,10" stroke-dasharray="4 4" />
+        <line x1="25" y1="28" x2="105" y2="10" />
+        <line x1="65" y1="70" x2="145" y2="46" />
+        <line x1="25" y1="70" x2="105" y2="46" stroke-dasharray="4 4" />
+        <text x="58" y="106" fill="currentColor" stroke="none" font-family="Caveat, cursive" font-size="22">
+          L = p × l
+        </text>
+      </svg>
+
+      <!-- Doodle kapur kiri bawah (sketsa bola) -->
+      <svg
+        class="hidden md:block absolute bottom-6 left-6 w-32 h-32 text-chalkWhite/55 select-none"
+        viewBox="0 0 130 130"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+        aria-hidden="true"
+      >
+        <circle cx="62" cy="52" r="38" />
+        <ellipse cx="62" cy="52" rx="38" ry="13" stroke-dasharray="4 4" />
+        <ellipse cx="62" cy="52" rx="14" ry="38" stroke-dasharray="4 4" />
+        <line x1="62" y1="52" x2="94" y2="38" />
+        <text x="26" y="116" fill="currentColor" stroke="none" font-family="Caveat, cursive" font-size="22">
+          ∫ f(x) dx
+        </text>
+      </svg>
+
+      <!-- Doodle kapur kanan bawah (rumus S = d/t seperti referensi) -->
+      <div class="hidden md:block absolute bottom-8 right-10 text-chalkWhite/60 font-chalkHand text-3xl rotate-3 select-none">
+        <div class="flex items-center gap-2">
+          <span>F'(x) =</span>
+          <div class="inline-flex flex-col items-center leading-none">
+            <span class="border-b-2 border-chalkWhite/60 px-2 pb-1">dy</span>
+            <span class="pt-1">dx</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Judul Utama -->
+      <p class="inline-block px-4 py-1 rounded-full border border-chalkYellow/50 text-chalkYellow font-chalkHeading text-sm sm:text-base tracking-widest uppercase mb-5">
+        Skill Bites • Sharing Session
+      </p>
+      <h1 class="font-chalkTitle text-4xl sm:text-6xl lg:text-7xl tracking-wider text-chalkWhite chalk-text-shadow leading-tight">
+        KALKULUS DASAR:<br />
+        <span class="text-chalkYellow">INTEGRAL</span>
+      </h1>
+
+      <!-- Garis coretan kapur bawah judul (mirip referensi gambar) -->
+      <svg class="mx-auto mt-5 mb-6 w-64 sm:w-80 h-6 text-chalkWhite" viewBox="0 0 320 24" fill="none" aria-hidden="true">
+        <path
+          d="M8 14 C 75 9, 145 18, 220 11 C 260 8, 290 13, 312 12"
+          stroke="currentColor"
+          stroke-width="4.5"
+          stroke-linecap="round"
+        />
+      </svg>
+
+      <p class="max-w-2xl mx-auto text-xl sm:text-2xl text-chalkWhite/90 leading-relaxed">
+        Memahami cara menghitung luas daerah melengkung dari potongan persegi panjang sederhana hingga rumus dasar integral.
+      </p>
+
+      <div class="mt-8 flex flex-wrap justify-center gap-4">
+        <a
+          href="#pengenalan"
+          class="px-6 py-3 rounded-2xl bg-chalkYellow text-boardDark font-chalkHeading font-bold text-lg hover:bg-yellow-300 transition shadow-lg"
+        >
+          Mulai Pembahasan ↓
+        </a>
+        <a
+          href="#visualisasi"
+          class="px-6 py-3 rounded-2xl border-2 border-chalkWhite/60 text-chalkWhite font-chalkHeading text-lg hover:bg-white/10 transition"
+        >
+          Langsung ke Simulasi Kurva
+        </a>
+      </div>
+    </header>
+
+    <!-- =================================================================== -->
+    <!-- BAGIAN 1: APA ITU INTEGRAL & HUBUNGANNYA DENGAN TURUNAN             -->
+    <!-- =================================================================== -->
+    <section id="pengenalan" class="py-12 sm:py-16 border-t border-white/15">
+      <div class="flex items-center gap-3 mb-3">
+        <span class="font-chalkTitle text-chalkYellow text-2xl sm:text-3xl">01.</span>
+        <h2 class="font-chalkHeading text-3xl sm:text-4xl text-chalkWhite chalk-text-shadow">
+          Apa Itu Integral &amp; Hubungannya dengan Turunan?
+        </h2>
+      </div>
+      <p class="text-lg sm:text-xl text-chalkWhite/80 mb-8 max-w-3xl">
+        Sebelum masuk ke rumus, mari kita pahami intuisi paling sederhana di balik kata <span class="text-chalkYellow">integral</span>.
+      </p>
+
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 sm:gap-8 items-stretch">
+        <!-- Kartu Penjelasan Pengertian Integral -->
+        <div class="chalk-card rounded-2xl p-6 sm:p-8 flex flex-col justify-between">
+          <div>
+            <div class="inline-flex items-center gap-2 text-chalkBlue font-chalkHeading text-xl mb-4">
+              <span class="text-2xl">∫</span>
+              <span>Makna Integral</span>
+            </div>
+            <p class="text-xl text-chalkWhite/95 leading-relaxed mb-4">
+              <strong>Integral</strong> pada dasarnya adalah konsep <strong>penjumlahan (akumulasi)</strong> potongan-potongan yang sangat kecil secara terus-menerus untuk mendapatkan satu nilai total — misalnya menghitung <em>luas daerah di bawah sebuah kurva</em>.
+            </p>
+            <p class="text-lg text-chalkWhite/80 leading-relaxed">
+              Simbol integral (<span class="text-chalkYellow font-bold text-2xl">∫</span>) sendiri berasal dari huruf <strong>"S"</strong> yang dipanjangkan, diambil dari kata bahasa Latin <em>Summa</em> yang artinya <strong>jumlah</strong>.
+            </p>
+          </div>
+
+          <div class="mt-6 pt-4 border-t border-dashed border-white/20 flex items-center gap-3 text-chalkGreen text-lg">
+            <span class="text-2xl">💡</span>
+            <span>Intinya: Memecah bentuk rumit menjadi potongan kecil, lalu menjumlahkan semuanya!</span>
+          </div>
+        </div>
+
+        <!-- Kartu Hubungan Integral dengan Turunan (Teorema Dasar Kalkulus) -->
+        <div class="chalk-card rounded-2xl p-6 sm:p-8 flex flex-col justify-between">
+          <div>
+            <div class="inline-flex items-center gap-2 text-chalkPink font-chalkHeading text-xl mb-4">
+              <span>⇄</span>
+              <span>Hubungan Integral &amp; Turunan</span>
+            </div>
+            <p class="text-xl text-chalkWhite/95 leading-relaxed mb-5">
+              Integral adalah <strong>kebalikan (invers / antiturunan)</strong> dari <strong>Turunan</strong> (<em>Derivative</em>).
+            </p>
+
+            <!-- Visualisasi Siklus Turunan <-> Integral gaya coretan kapur -->
+            <div class="rounded-2xl bg-black/30 border border-white/20 p-5 text-center">
+              <div class="grid grid-cols-1 sm:grid-cols-3 items-center gap-4">
+                <!-- Fungsi Awal F(x) -->
+                <div class="rounded-xl border-2 border-chalkBlue/70 bg-chalkBlue/10 p-3">
+                  <div class="text-sm text-chalkBlue uppercase tracking-wider">Fungsi Awal</div>
+                  <div class="font-chalkHand text-3xl text-chalkWhite mt-1">
+                    F(x) = x²
+                  </div>
+                </div>
+
+                <!-- Panah Bolak-Balik -->
+                <div class="flex flex-col items-center justify-center gap-2">
+                  <div class="text-chalkPink text-base font-chalkHeading">
+                    Turunan (d/dx) ──▶
+                  </div>
+                  <div class="text-xs text-chalkWhite/60">(Mencari laju perubahan)</div>
+                  <div class="text-chalkYellow text-base font-chalkHeading mt-1">
+                    ◀── Integral (∫ dx)
+                  </div>
+                  <div class="text-xs text-chalkWhite/60">(Mengembalikan ke asal)</div>
+                </div>
+
+                <!-- Fungsi Turunan f(x) -->
+                <div class="rounded-xl border-2 border-chalkPink/70 bg-chalkPink/10 p-3">
+                  <div class="text-sm text-chalkPink uppercase tracking-wider">Hasil Turunan</div>
+                  <div class="font-chalkHand text-3xl text-chalkWhite mt-1">
+                    f(x) = 2x
+                  </div>
+                </div>
+              </div>
+
+              <p class="mt-4 text-base text-chalkWhite/85">
+                Jika turunan dari <span class="text-chalkBlue font-bold">x²</span> adalah <span class="text-chalkPink font-bold">2x</span>, maka integral dari <span class="text-chalkPink font-bold">2x</span> kembali menjadi <span class="text-chalkYellow font-bold">x² + C</span>.
+              </p>
+            </div>
+          </div>
+
+          <div class="mt-5 text-base text-chalkWhite/75">
+            Analogi mudah: <strong>Turunan</strong> ibarat mengetahui kecepatan dari jarak tempuh, sedangkan <strong>Integral</strong> menghitung total jarak tempuh dari grafik kecepatan.
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- BAGIAN 2: KONSEP LUAS PERSEGI VS KURVA (INTERAKTIF DISKRIT -> KONTINU) -->
+    <!-- =================================================================== -->
+    <section id="visualisasi" class="py-12 sm:py-16 border-t border-white/15">
+      <div class="flex flex-wrap items-center justify-between gap-4 mb-3">
+        <div class="flex items-center gap-3">
+          <span class="font-chalkTitle text-chalkBlue text-2xl sm:text-3xl">02.</span>
+          <h2 class="font-chalkHeading text-3xl sm:text-4xl text-chalkWhite chalk-text-shadow">
+            Dari Luas Persegi ke Luas Kurva
+          </h2>
+        </div>
+        <span class="px-3 py-1 rounded-full bg-chalkBlue/15 border border-chalkBlue/50 text-chalkBlue text-sm font-chalkHeading">
+          ✦ Bagian Interaktif
+        </span>
+      </div>
+
+      <p class="text-lg sm:text-xl text-chalkWhite/85 mb-8 max-w-4xl leading-relaxed">
+        Menghitung luas persegi sangat mudah karena sisinya datar (<span class="text-chalkBlue">L = s × s</span>). Namun bagaimana jika sisi atasnya melengkung? Kita bisa membagi daerah di bawah kurva menjadi <strong>persegi panjang kecil secara diskrit (<span class="text-chalkYellow">Sigma / Σ</span>)</strong>. Semakin banyak dan tipis potongannya hingga tak hingga, perhitungannya berubah menjadi <strong>kontinu (<span class="text-chalkGreen">Integral / ∫</span>)</strong>!
+      </p>
+
+      <!-- Grid 2 Grafik Bidang Kartesius -->
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 sm:gap-8">
+
+        <!-- GRAFIK 1: PERSEGI PADA BIDANG KARTESIUS -->
+        <div class="chalk-card rounded-2xl p-5 sm:p-6 flex flex-col">
+          <div class="flex items-start justify-between gap-2 mb-3">
+            <div>
+              <h3 class="font-chalkHeading text-2xl text-chalkBlue">
+                Grafik 1: Luas Persegi
+              </h3>
+              <p class="text-base text-chalkWhite/75">
+                Bentuk geometri sederhana pada bidang Kartesius
+              </p>
+            </div>
+            <span class="px-3 py-1 rounded-xl bg-chalkBlue/15 border border-chalkBlue/40 text-chalkBlue text-sm">
+              Sisi Datar
+            </span>
+          </div>
+
+          <!-- Kontainer Canvas Responsif Grafik 1 -->
+          <div class="relative w-full h-72 sm:h-80 rounded-xl bg-black/30 border border-white/15 overflow-hidden">
+            <canvas id="canvasPersegi" class="block w-full h-full"></canvas>
+          </div>
+
+          <!-- Informasi Rumus Grafik 1 -->
+          <div class="mt-4 rounded-xl bg-white/5 border border-dashed border-white/20 p-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+            <div>
+              <div class="text-sm text-chalkWhite/70 uppercase tracking-wide">Rumus Langsung</div>
+              <div class="text-2xl text-chalkBlue font-chalkHand">
+                L = s × s = 3 × 3 = 9 satuan²
+              </div>
+            </div>
+            <div class="text-sm sm:text-right text-chalkWhite/80 max-w-xs">
+              Tinggi grafik konstan (<span class="text-chalkBlue">y = 3</span>), sehingga luas bisa langsung dihitung dalam satu langkah.
+            </div>
+          </div>
+        </div>
+
+        <!-- GRAFIK 2: KURVA INTERAKTIF PADA BIDANG KARTESIUS -->
+        <div class="chalk-card rounded-2xl p-5 sm:p-6 flex flex-col">
+          <div class="flex items-start justify-between gap-2 mb-3">
+            <div>
+              <h3 class="font-chalkHeading text-2xl text-chalkYellow">
+                Grafik 2: Luas di Bawah Kurva
+              </h3>
+              <p class="text-base text-chalkWhite/75">
+                Kurva f(x) = 0,25x² + 0,75 pada interval [0, 4]
+              </p>
+            </div>
+            <button
+              id="btnResetKurva"
+              type="button"
+              class="px-3 py-1 rounded-xl bg-white/10 hover:bg-white/20 border border-white/25 text-chalkWhite/90 text-sm transition cursor-pointer"
+              title="Kosongkan persegi panjang pada kurva"
+            >
+              ↺ Reset
+            </button>
+          </div>
+
+          <!-- Kontainer Canvas Responsif Grafik 2 -->
+          <div class="relative w-full h-72 sm:h-80 rounded-xl bg-black/30 border border-white/15 overflow-hidden">
+            <canvas id="canvasKurva" class="block w-full h-full"></canvas>
+          </div>
+
+          <!-- 4 Tombol Interaktif di Bawah Grafik 2 -->
+          <div class="mt-4">
+            <p class="text-sm text-chalkWhite/75 mb-2.5 flex items-center gap-2">
+              <span class="text-chalkYellow">✎</span>
+              <span>Klik tombol di bawah secara berurutan untuk melihat perubahan dari <strong>Diskrit (Σ)</strong> ke <strong>Kontinu (∫)</strong>:</span>
+            </p>
+
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5" role="group" aria-label="Pilihan jumlah persegi panjang">
+              <button
+                type="button"
+                data-mode="1"
+                class="rect-btn p-2.5 rounded-xl border-2 border-white/30 bg-white/5 hover:bg-chalkYellow/20 hover:border-chalkYellow text-chalkWhite font-chalkHeading text-sm leading-snug transition cursor-pointer"
+              >
+                Tambah 1<br />Persegi Panjang
+              </button>
+              <button
+                type="button"
+                data-mode="3"
+                class="rect-btn p-2.5 rounded-xl border-2 border-white/30 bg-white/5 hover:bg-chalkYellow/20 hover:border-chalkYellow text-chalkWhite font-chalkHeading text-sm leading-snug transition cursor-pointer"
+              >
+                Tambah 3<br />Persegi Panjang
+              </button>
+              <button
+                type="button"
+                data-mode="9"
+                class="rect-btn p-2.5 rounded-xl border-2 border-white/30 bg-white/5 hover:bg-chalkYellow/20 hover:border-chalkYellow text-chalkWhite font-chalkHeading text-sm leading-snug transition cursor-pointer"
+              >
+                Tambah 9<br />Persegi Panjang
+              </button>
+              <button
+                type="button"
+                data-mode="inf"
+                class="rect-btn p-2.5 rounded-xl border-2 border-chalkGreen/60 bg-chalkGreen/10 hover:bg-chalkGreen/25 hover:border-chalkGreen text-chalkGreen font-chalkHeading text-sm leading-snug transition cursor-pointer"
+              >
+                ∞<br />Persegi Panjang
+              </button>
+            </div>
+          </div>
+
+          <!-- Panel Status Matematika Real-time (Diskrit Sigma vs Kontinu Integral) -->
+          <div id="statusKurva" class="mt-4 rounded-xl bg-white/5 border border-dashed border-white/25 p-4 transition-all">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-1.5">
+              <span id="badgeMode" class="px-2.5 py-0.5 rounded-lg text-sm font-chalkHeading bg-white/10 text-chalkWhite">
+                Mode: Kurva Kosong (Belum Dibagi)
+              </span>
+              <span id="teksDeltaX" class="text-sm text-chalkWhite/80 font-chalkHand text-xl">
+                Pilih tombol di atas ↑
+              </span>
+            </div>
+            <div class="flex flex-wrap items-baseline justify-between gap-2">
+              <div id="rumusDinamis" class="text-xl sm:text-2xl text-chalkYellow font-chalkHand">
+                Luas Eksak = 8,33 satuan²
+              </div>
+              <div id="infoGalat" class="text-sm text-chalkWhite/75">
+                Klik tombol untuk mulai mengisi luas kurva
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Ringkasan Transisi Diskrit -> Kontinu -->
+      <div class="mt-6 chalk-card rounded-2xl p-5 sm:p-6 flex flex-col md:flex-row items-center justify-center gap-4 md:gap-8 text-center">
+        <div class="px-4 py-2 rounded-xl bg-chalkYellow/10 border border-chalkYellow/40">
+          <div class="text-sm text-chalkYellow uppercase tracking-wider">Diskrit (Jumlah Terbatas)</div>
+          <div class="text-2xl mt-1">
+            <math>
+              <mi>L</mi><mo>≈</mo>
+              <munderover><mo>∑</mo><mrow><mi>i</mi><mo>=</mo><mn>1</mn></mrow><mi>n</mi></munderover>
+              <mi>f</mi><mo>(</mo><msub><mi>x</mi><mi>i</mi></msub><mo>)</mo><mo>⋅</mo><mi>Δ</mi><mi>x</mi>
+            </math>
+          </div>
+        </div>
+
+        <div class="flex flex-col items-center text-chalkWhite/80">
+          <span class="font-chalkHeading text-sm text-chalkOrange">n → ∞ &nbsp; (Δx → 0)</span>
+          <span class="text-3xl leading-none">⟹</span>
+        </div>
+
+        <div class="px-4 py-2 rounded-xl bg-chalkGreen/10 border border-chalkGreen/40">
+          <div class="text-sm text-chalkGreen uppercase tracking-wider">Kontinu (Integral Eksak)</div>
+          <div class="text-2xl mt-1">
+            <math>
+              <mi>L</mi><mo>=</mo>
+              <msubsup><mo>∫</mo><mi>a</mi><mi>b</mi></msubsup>
+              <mi>f</mi><mo>(</mo><mi>x</mi><mo>)</mo><mspace width="0.2em" /><mi>d</mi><mi>x</mi>
+            </math>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- BAGIAN 3: RUMUS UMUM INTEGRAL, TENTU VS TAK TENTU, & 3 CONTOH SOAL  -->
+    <!-- =================================================================== -->
+    <section id="rumus" class="py-12 sm:py-16 border-t border-white/15">
+      <div class="flex items-center gap-3 mb-3">
+        <span class="font-chalkTitle text-chalkGreen text-2xl sm:text-3xl">03.</span>
+        <h2 class="font-chalkHeading text-3xl sm:text-4xl text-chalkWhite chalk-text-shadow">
+          Rumus Umum Integral &amp; Contoh Penerapan
+        </h2>
+      </div>
+      <p class="text-lg sm:text-xl text-chalkWhite/80 mb-8 max-w-3xl">
+        Agar tidak perlu menghitung batas penjumlahan persegi panjang setiap saat, kita menggunakan rumus umum integral berikut.
+      </p>
+
+      <!-- Baris 1: 3 Rumus Dasar + Perbandingan Tak Tentu vs Tentu -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 mb-10">
+        <!-- Kolom Kiri (7/12): 3 Rumus Umum (Konstanta, Pangkat, Eksponensial) -->
+        <div class="lg:col-span-7 chalk-card rounded-2xl p-6 sm:p-7">
+          <h3 class="font-chalkHeading text-2xl text-chalkYellow mb-5 flex items-center gap-2">
+            <span>★</span> Rumus Dasar Aljabar &amp; Eksponensial
+          </h3>
+
+          <div class="space-y-4">
+            <!-- Rumus Konstanta -->
+            <div class="rounded-xl bg-black/30 border border-white/20 p-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+              <div>
+                <div class="font-chalkHeading text-xl text-chalkBlue">1. Konstanta</div>
+                <div class="text-sm text-chalkWhite/70">Mengintegralkan angka tetap a</div>
+              </div>
+              <div class="text-chalkWhite text-xl sm:text-2xl">
+                <math>
+                  <mo>∫</mo><mi>a</mi><mspace width="0.2em" /><mi>d</mi><mi>x</mi>
+                  <mo>=</mo><mi>a</mi><mi>x</mi><mo>+</mo><mi>C</mi>
+                </math>
+              </div>
+            </div>
+
+            <!-- Rumus Pangkat -->
+            <div class="rounded-xl bg-black/30 border border-white/20 p-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+              <div>
+                <div class="font-chalkHeading text-xl text-chalkGreen">2. Pangkat</div>
+                <div class="text-sm text-chalkWhite/70">Berlaku untuk n ≠ −1</div>
+              </div>
+              <div class="text-chalkWhite text-xl sm:text-2xl">
+                <math>
+                  <mo>∫</mo><msup><mi>x</mi><mi>n</mi></msup><mspace width="0.2em" /><mi>d</mi><mi>x</mi>
+                  <mo>=</mo>
+                  <mfrac><mn>1</mn><mrow><mi>n</mi><mo>+</mo><mn>1</mn></mrow></mfrac>
+                  <msup><mi>x</mi><mrow><mi>n</mi><mo>+</mo><mn>1</mn></mrow></msup>
+                  <mo>+</mo><mi>C</mi>
+                </math>
+              </div>
+            </div>
+
+            <!-- Rumus Eksponensial -->
+            <div class="rounded-xl bg-black/30 border border-white/20 p-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+              <div>
+                <div class="font-chalkHeading text-xl text-chalkPink">3. Eksponensial</div>
+                <div class="text-sm text-chalkWhite/70">Fungsi unik yang bentuknya tetap sama</div>
+              </div>
+              <div class="text-chalkWhite text-xl sm:text-2xl">
+                <math>
+                  <mo>∫</mo><msup><mi>e</mi><mi>x</mi></msup><mspace width="0.2em" /><mi>d</mi><mi>x</mi>
+                  <mo>=</mo><msup><mi>e</mi><mi>x</mi></msup><mo>+</mo><mi>C</mi>
+                </math>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Kolom Kanan (5/12): Integral Tak Tentu vs Integral Tentu -->
+        <div class="lg:col-span-5 flex flex-col gap-5">
+          <!-- Integral Tak Tentu -->
+          <div class="chalk-card rounded-2xl p-6 flex-1">
+            <div class="flex items-center justify-between mb-2">
+              <h3 class="font-chalkHeading text-2xl text-chalkBlue">Integral Tak Tentu</h3>
+              <span class="text-xs px-2.5 py-1 rounded-full border border-chalkBlue/50 text-chalkBlue">Tanpa Batas</span>
+            </div>
+            <p class="text-base text-chalkWhite/85 mb-3">
+              Tidak memiliki batas atas &amp; bawah. Hasilnya berupa <strong>fungsi umum</strong> yang selalu ditambah konstanta <strong>+ C</strong>.
+            </p>
+            <div class="rounded-xl bg-black/30 border border-white/15 py-3 px-4 text-center text-chalkWhite text-xl">
+              <math>
+                <mo>∫</mo><mi>f</mi><mo>(</mo><mi>x</mi><mo>)</mo><mspace width="0.18em" /><mi>d</mi><mi>x</mi>
+                <mo>=</mo><mi>F</mi><mo>(</mo><mi>x</mi><mo>)</mo><mo>+</mo><mi>C</mi>
+              </math>
+            </div>
+          </div>
+
+          <!-- Integral Tentu -->
+          <div class="chalk-card rounded-2xl p-6 flex-1">
+            <div class="flex items-center justify-between mb-2">
+              <h3 class="font-chalkHeading text-2xl text-chalkOrange">Integral Tentu</h3>
+              <span class="text-xs px-2.5 py-1 rounded-full border border-chalkOrange/50 text-chalkOrange">Batas [a, b]</span>
+            </div>
+            <p class="text-base text-chalkWhite/85 mb-3">
+              Memiliki batas bawah <strong>a</strong> dan batas atas <strong>b</strong>. Hasilnya adalah <strong>angka pasti</strong> (luas daerah di bawah kurva).
+            </p>
+            <div class="rounded-xl bg-black/30 border border-white/15 py-3 px-4 text-center text-chalkWhite text-xl">
+              <math>
+                <msubsup><mo>∫</mo><mi>a</mi><mi>b</mi></msubsup>
+                <mi>f</mi><mo>(</mo><mi>x</mi><mo>)</mo><mspace width="0.18em" /><mi>d</mi><mi>x</mi>
+                <mo>=</mo><mi>F</mi><mo>(</mo><mi>b</mi><mo>)</mo><mo>−</mo><mi>F</mi><mo>(</mo><mi>a</mi><mo>)</mo>
+              </math>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Baris 2: 3 Contoh Soal Pembahasan Langsung -->
+      <div class="mt-8">
+        <h3 class="font-chalkHeading text-2xl sm:text-3xl text-chalkWhite mb-5 flex items-center gap-3">
+          <span class="text-chalkYellow">✎</span> 3 Contoh Soal Penggunaan Rumus Umum
+        </h3>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+          <!-- Contoh 1: Konstanta -->
+          <div class="chalk-card rounded-2xl p-6 flex flex-col justify-between">
+            <div>
+              <div class="text-sm font-chalkHeading text-chalkBlue uppercase tracking-wider mb-2">
+                Contoh 1 • Rumus Konstanta
+              </div>
+              <div class="rounded-xl bg-black/35 border border-white/15 py-3 px-4 text-center text-2xl text-chalkWhite mb-4">
+                <math>
+                  <mo>∫</mo><mn>7</mn><mspace width="0.2em" /><mi>d</mi><mi>x</mi>
+                </math>
+              </div>
+              <div class="space-y-2 text-base text-chalkWhite/85">
+                <p>Gunakan rumus konstanta dengan <span class="text-chalkBlue">a = 7</span>:</p>
+                <div class="pl-3 border-l-2 border-chalkBlue/60 py-1">
+                  <math>
+                    <mo>∫</mo><mn>7</mn><mspace width="0.15em" /><mi>d</mi><mi>x</mi>
+                    <mo>=</mo><mn>7</mn><mo>⋅</mo><mi>x</mi><mo>+</mo><mi>C</mi>
+                  </math>
+                </div>
+              </div>
+            </div>
+            <div class="mt-5 pt-3 border-t border-dashed border-white/20 text-chalkYellow font-chalkHeading text-xl">
+              Hasil: 7x + C
+            </div>
+          </div>
+
+          <!-- Contoh 2: Pangkat -->
+          <div class="chalk-card rounded-2xl p-6 flex flex-col justify-between">
+            <div>
+              <div class="text-sm font-chalkHeading text-chalkGreen uppercase tracking-wider mb-2">
+                Contoh 2 • Rumus Pangkat
+              </div>
+              <div class="rounded-xl bg-black/35 border border-white/15 py-3 px-4 text-center text-2xl text-chalkWhite mb-4">
+                <math>
+                  <mo>∫</mo><mn>4</mn><msup><mi>x</mi><mn>3</mn></msup><mspace width="0.2em" /><mi>d</mi><mi>x</mi>
+                </math>
+              </div>
+              <div class="space-y-2 text-base text-chalkWhite/85">
+                <p>Pangkat <span class="text-chalkGreen">n = 3</span>, koefisien 4 tetap di depan:</p>
+                <div class="pl-3 border-l-2 border-chalkGreen/60 py-1">
+                  <math>
+                    <mn>4</mn><mo>⋅</mo>
+                    <mfrac><mn>1</mn><mrow><mn>3</mn><mo>+</mo><mn>1</mn></mrow></mfrac>
+                    <msup><mi>x</mi><mrow><mn>3</mn><mo>+</mo><mn>1</mn></mrow></msup><mo>+</mo><mi>C</mi>
+                    <mo>=</mo><mfrac><mn>4</mn><mn>4</mn></mfrac><msup><mi>x</mi><mn>4</mn></msup><mo>+</mo><mi>C</mi>
+                  </math>
+                </div>
+              </div>
+            </div>
+            <div class="mt-5 pt-3 border-t border-dashed border-white/20 text-chalkYellow font-chalkHeading text-xl">
+              Hasil: x⁴ + C
+            </div>
+          </div>
+
+          <!-- Contoh 3: Eksponensial & Integral Tentu -->
+          <div class="chalk-card rounded-2xl p-6 flex flex-col justify-between">
+            <div>
+              <div class="text-sm font-chalkHeading text-chalkPink uppercase tracking-wider mb-2">
+                Contoh 3 • Eksponensial (Tentu)
+              </div>
+              <div class="rounded-xl bg-black/35 border border-white/15 py-3 px-4 text-center text-2xl text-chalkWhite mb-4">
+                <math>
+                  <msubsup><mo>∫</mo><mn>0</mn><mn>2</mn></msubsup>
+                  <msup><mi>e</mi><mi>x</mi></msup><mspace width="0.2em" /><mi>d</mi><mi>x</mi>
+                </math>
+              </div>
+              <div class="space-y-2 text-base text-chalkWhite/85">
+                <p>Integralkan lalu masukkan batas atas (2) − batas bawah (0):</p>
+                <div class="pl-3 border-l-2 border-chalkPink/60 py-1">
+                  <math>
+                    <msubsup><mfenced open="[" close="]"><msup><mi>e</mi><mi>x</mi></msup></mfenced><mn>0</mn><mn>2</mn></msubsup>
+                    <mo>=</mo><msup><mi>e</mi><mn>2</mn></msup><mo>−</mo><msup><mi>e</mi><mn>0</mn></msup>
+                    <mo>=</mo><msup><mi>e</mi><mn>2</mn></msup><mo>−</mo><mn>1</mn>
+                  </math>
+                </div>
+              </div>
+            </div>
+            <div class="mt-5 pt-3 border-t border-dashed border-white/20 text-chalkYellow font-chalkHeading text-xl">
+              Hasil: e² − 1 &nbsp;<span class="text-base text-chalkWhite/75">(≈ 6,39)</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- BAGIAN 4: LATIHAN 3 SOAL SEDERHANA + 1 TOMBOL PEMBAHASAN LENGKAP    -->
+    <!-- =================================================================== -->
+    <section id="latihan" class="py-12 sm:py-16 border-t border-white/15">
+      <div class="flex items-center gap-3 mb-3">
+        <span class="font-chalkTitle text-chalkPink text-2xl sm:text-3xl">04.</span>
+        <h2 class="font-chalkHeading text-3xl sm:text-4xl text-chalkWhite chalk-text-shadow">
+          Latihan: 3 Soal Integral Sederhana
+        </h2>
+      </div>
+      <p class="text-lg sm:text-xl text-chalkWhite/80 mb-8 max-w-3xl">
+        Sekarang giliran Anda! Coba kerjakan 3 soal singkat di bawah ini, lalu klik tombol di bawah untuk membuka pembahasan lengkap dan hasil akhirnya.
+      </p>
+
+      <!-- Kartu 3 Soal Latihan -->
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+        <!-- Soal 1 -->
+        <div class="chalk-card rounded-2xl p-6 text-center flex flex-col items-center justify-center">
+          <span class="px-3 py-1 rounded-full bg-chalkBlue/15 border border-chalkBlue/40 text-chalkBlue font-chalkHeading text-sm mb-4">
+            Soal 1 • Konstanta
+          </span>
+          <div class="text-3xl sm:text-4xl text-chalkWhite my-3">
+            <math>
+              <mo>∫</mo><mn>5</mn><mspace width="0.22em" /><mi>d</mi><mi>x</mi><mo>=</mo><mo>…</mo>
+            </math>
+          </div>
+          <p class="text-base text-chalkWhite/70 mt-2">Tentukan hasil integral tak tentunya.</p>
+        </div>
+
+        <!-- Soal 2 -->
+        <div class="chalk-card rounded-2xl p-6 text-center flex flex-col items-center justify-center">
+          <span class="px-3 py-1 rounded-full bg-chalkGreen/15 border border-chalkGreen/40 text-chalkGreen font-chalkHeading text-sm mb-4">
+            Soal 2 • Pangkat
+          </span>
+          <div class="text-3xl sm:text-4xl text-chalkWhite my-3">
+            <math>
+              <mo>∫</mo><mn>3</mn><msup><mi>x</mi><mn>2</mn></msup><mspace width="0.22em" /><mi>d</mi><mi>x</mi><mo>=</mo><mo>…</mo>
+            </math>
+          </div>
+          <p class="text-base text-chalkWhite/70 mt-2">Tentukan hasil integral tak tentunya.</p>
+        </div>
+
+        <!-- Soal 3 -->
+        <div class="chalk-card rounded-2xl p-6 text-center flex flex-col items-center justify-center">
+          <span class="px-3 py-1 rounded-full bg-chalkOrange/15 border border-chalkOrange/40 text-chalkOrange font-chalkHeading text-sm mb-4">
+            Soal 3 • Eksponensial (Tentu)
+          </span>
+          <div class="text-3xl sm:text-4xl text-chalkWhite my-3">
+            <math>
+              <msubsup><mo>∫</mo><mn>0</mn><mn>1</mn></msubsup>
+              <msup><mi>e</mi><mi>x</mi></msup><mspace width="0.22em" /><mi>d</mi><mi>x</mi><mo>=</mo><mo>…</mo>
+            </math>
+          </div>
+          <p class="text-base text-chalkWhite/70 mt-2">Hitung nilai akhir integral tentunya.</p>
+        </div>
+      </div>
+
+      <!-- Satu Tombol Utama untuk Menampilkan/Menyembunyikan Pembahasan Lengkap -->
+      <div class="text-center">
+        <button
+          id="btnTogglePembahasan"
+          type="button"
+          aria-expanded="false"
+          aria-controls="panelPembahasan"
+          class="inline-flex items-center gap-3 px-7 py-4 rounded-2xl bg-chalkYellow text-boardDark font-chalkHeading font-bold text-lg sm:text-xl hover:bg-yellow-300 active:scale-[0.98] transition shadow-xl cursor-pointer"
+        >
+          <span id="iconTogglePembahasan">👁</span>
+          <span id="teksTogglePembahasan">Tampilkan Pembahasan &amp; Hasil Akhir</span>
+        </button>
+      </div>
+
+      <!-- Panel Pembahasan Lengkap (Awalnya Tersembunyi) -->
+      <div id="panelPembahasan" class="hidden mt-8 animate-chalk-reveal">
+        <div class="chalk-card rounded-2xl p-6 sm:p-8 border-chalkGreen/50">
+          <div class="flex flex-wrap items-center justify-between gap-2 pb-4 mb-6 border-b border-dashed border-white/25">
+            <h3 class="font-chalkHeading text-2xl sm:text-3xl text-chalkGreen">
+              ✓ Kunci Jawaban &amp; Langkah Pengerjaan Lengkap
+            </h3>
+            <span class="text-sm text-chalkWhite/70">Cocokkan langkah pengerjaan Anda</span>
+          </div>
+
+          <div class="space-y-6">
+            <!-- Pembahasan Soal 1 -->
+            <div class="rounded-xl bg-black/35 border border-white/15 p-5 grid grid-cols-1 md:grid-cols-12 gap-4 items-center">
+              <div class="md:col-span-3">
+                <div class="text-sm text-chalkBlue font-chalkHeading uppercase">Soal 1</div>
+                <div class="text-2xl mt-1">
+                  <math><mo>∫</mo><mn>5</mn><mspace width="0.18em" /><mi>d</mi><mi>x</mi></math>
+                </div>
+              </div>
+              <div class="md:col-span-6 space-y-1.5 text-base sm:text-lg text-chalkWhite/90">
+                <p>1. Identifikasi bahwa <strong>5</strong> adalah konstanta (<span class="text-chalkBlue">a = 5</span>).</p>
+                <p>2. Terapkan rumus <span class="text-chalkBlue">∫ a dx = ax + C</span> sehingga diperoleh <span class="text-chalkWhite">5 · x + C</span>.</p>
+              </div>
+              <div class="md:col-span-3 md:text-right">
+                <div class="inline-block px-4 py-2 rounded-xl bg-chalkBlue/15 border border-chalkBlue/50 text-chalkYellow font-chalkHeading text-2xl">
+                  5x + C
+                </div>
+              </div>
+            </div>
+
+            <!-- Pembahasan Soal 2 -->
+            <div class="rounded-xl bg-black/35 border border-white/15 p-5 grid grid-cols-1 md:grid-cols-12 gap-4 items-center">
+              <div class="md:col-span-3">
+                <div class="text-sm text-chalkGreen font-chalkHeading uppercase">Soal 2</div>
+                <div class="text-2xl mt-1">
+                  <math><mo>∫</mo><mn>3</mn><msup><mi>x</mi><mn>2</mn></msup><mspace width="0.18em" /><mi>d</mi><mi>x</mi></math>
+                </div>
+              </div>
+              <div class="md:col-span-6 space-y-1.5 text-base sm:text-lg text-chalkWhite/90">
+                <p>1. Gunakan rumus pangkat (<span class="text-chalkGreen">n = 2</span>) dengan koefisien <strong>3</strong> tetap di depan.</p>
+                <p class="pt-1">
+                  2.
+                  <math>
+                    <mn>3</mn><mo>⋅</mo>
+                    <mfrac><mn>1</mn><mrow><mn>2</mn><mo>+</mo><mn>1</mn></mrow></mfrac>
+                    <msup><mi>x</mi><mrow><mn>2</mn><mo>+</mo><mn>1</mn></mrow></msup><mo>+</mo><mi>C</mi>
+                    <mo>=</mo><mn>3</mn><mo>⋅</mo><mfrac><mn>1</mn><mn>3</mn></mfrac><msup><mi>x</mi><mn>3</mn></msup><mo>+</mo><mi>C</mi>
+                  </math>
+                </p>
+              </div>
+              <div class="md:col-span-3 md:text-right">
+                <div class="inline-block px-4 py-2 rounded-xl bg-chalkGreen/15 border border-chalkGreen/50 text-chalkYellow font-chalkHeading text-2xl">
+                  x³ + C
+                </div>
+              </div>
+            </div>
+
+            <!-- Pembahasan Soal 3 -->
+            <div class="rounded-xl bg-black/35 border border-white/15 p-5 grid grid-cols-1 md:grid-cols-12 gap-4 items-center">
+              <div class="md:col-span-3">
+                <div class="text-sm text-chalkOrange font-chalkHeading uppercase">Soal 3</div>
+                <div class="text-2xl mt-1">
+                  <math>
+                    <msubsup><mo>∫</mo><mn>0</mn><mn>1</mn></msubsup>
+                    <msup><mi>e</mi><mi>x</mi></msup><mspace width="0.18em" /><mi>d</mi><mi>x</mi>
+                  </math>
+                </div>
+              </div>
+              <div class="md:col-span-6 space-y-1.5 text-base sm:text-lg text-chalkWhite/90">
+                <p>1. Cari antiturunan dari <span class="text-chalkOrange">eˣ</span>, yaitu tetap <span class="text-chalkOrange">eˣ</span>.</p>
+                <p class="pt-1">
+                  2. Substitusi batas atas (1) dikurangi batas bawah (0):
+                  <math>
+                    <msubsup><mfenced open="[" close="]"><msup><mi>e</mi><mi>x</mi></msup></mfenced><mn>0</mn><mn>1</mn></msubsup>
+                    <mo>=</mo><msup><mi>e</mi><mn>1</mn></msup><mo>−</mo><msup><mi>e</mi><mn>0</mn></msup>
+                    <mo>=</mo><mi>e</mi><mo>−</mo><mn>1</mn>
+                  </math>
+                </p>
+              </div>
+              <div class="md:col-span-3 md:text-right">
+                <div class="inline-block px-4 py-2 rounded-xl bg-chalkOrange/15 border border-chalkOrange/50 text-chalkYellow font-chalkHeading text-2xl">
+                  e − 1
+                  <span class="block text-sm text-chalkWhite/80 font-chalkBody">(≈ 1,72)</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- PENUTUP BERGAYA PAPAN TULIS ("THANK YOU" SEPERTI REFERENSI)         -->
+    <!-- =================================================================== -->
+    <footer class="mt-10 pt-12 pb-8 border-t border-white/15 text-center relative">
+      <div class="font-chalkTitle text-4xl sm:text-5xl text-chalkWhite chalk-text-shadow tracking-wider">
+        TERIMA KASIH
+      </div>
+      <!-- Garis bergelombang kapur (mirip slide penutup referensi) -->
+      <svg class="mx-auto mt-3 mb-4 w-56 h-6 text-chalkYellow" viewBox="0 0 240 24" fill="none" aria-hidden="true">
+        <path
+          d="M8 14 Q 26 2, 44 14 T 80 14 T 116 14 T 152 14 T 188 14 T 232 14"
+          stroke="currentColor"
+          stroke-width="4"
+          stroke-linecap="round"
+        />
+      </svg>
+      <p class="text-lg text-chalkWhite/75">
+        Skill Bites • Kalkulus Dasar: Integral — Semoga Bermanfaat!
+      </p>
+    </footer>
+  </main>
+
+  <!-- ===================================================================== -->
+  <!-- LOGIKA JAVASCRIPT: GRAFIK KARTESIUS INTERAKTIF & TOGGLE PEMBAHASAN    -->
+  <!-- ===================================================================== -->
+  <script>
+    (function () {
+      'use strict';
+
+      // =====================================================================
+      // 1. DEFINISI FUNGSI KURVA & INTEGRAL EKSAK UNTUK GRAFIK 2
+      // =====================================================================
+      // Fungsi monoton naik f(x) = 0.25x² + 0.75 pada interval [0, 4].
+      // Karena monoton naik, Jumlah Riemann Kanan (Upper Sum) membentuk
+      // persegi panjang yang menutupi seluruh bagian kurva, lalu selisih
+      // kelebihan luasnya perlahan mengecil hingga 0 saat n -> ∞!
+      const A_BATAS = 0;
+      const B_BATAS = 4;
+
+      function fKurva(x) {
+        return 0.25 * x * x + 0.75;
+      }
+
+      // Antiturunan F(x) = (0.25 / 3) * x³ + 0.75 * x
+      function integralEksak(a, b) {
+        const F = (val) => (0.25 / 3) * Math.pow(val, 3) + 0.75 * val;
+        return F(b) - F(a);
+      }
+
+      const LUAS_EKSAK = integralEksak(A_BATAS, B_BATAS); // ≈ 8.3333...
+
+      // State interaktif Grafik 2: 'none' | '1' | '3' | '9' | 'inf'
+      let modeAktif = 'none';
+      let animasiProgress = 1;
+      let idFrameAnimasi = null;
+
+      // =====================================================================
+      // 2. UTILITAS MENYIAPKAN CANVAS RESPONSIF & RETINA-READY
+      // =====================================================================
+      function siapkanCanvas(canvas) {
+        const rect = canvas.parentElement.getBoundingClientRect();
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        const lebar = Math.max(260, Math.floor(rect.width));
+        const tinggi = Math.max(220, Math.floor(rect.height));
+
+        canvas.width = lebar * dpr;
+        canvas.height = tinggi * dpr;
+        canvas.style.width = lebar + 'px';
+        canvas.style.height = tinggi + 'px';
+
+        const ctx = canvas.getContext('2d');
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        return { ctx, lebar, tinggi };
+      }
+
+      // Menggambar sumbu Kartesius, grid kapur, dan angka skala
+      function gambarBidangKartesius(ctx, lebar, tinggi, xMax, yMax) {
+        const pad = { kiri: 46, kanan: 24, atas: 22, bawah: 38 };
+        const plotW = lebar - pad.kiri - pad.kanan;
+        const plotH = tinggi - pad.atas - pad.bawah;
+
+        const kePxX = (x) => pad.kiri + (x / xMax) * plotW;
+        const kePxY = (y) => pad.atas + plotH - (y / yMax) * plotH;
+
+        ctx.clearRect(0, 0, lebar, tinggi);
+
+        // Garis bantu (grid) tipis bergaya kapur
+        ctx.save();
+        ctx.strokeStyle = 'rgba(245, 247, 248, 0.12)';
+        ctx.lineWidth = 1;
+        ctx.setLineDash([4, 4]);
+
+        for (let gx = 1; gx <= xMax; gx++) {
+          const px = kePxX(gx);
+          ctx.beginPath();
+          ctx.moveTo(px, pad.atas);
+          ctx.lineTo(px, pad.atas + plotH);
+          ctx.stroke();
+        }
+        for (let gy = 1; gy <= yMax; gy++) {
+          const py = kePxY(gy);
+          ctx.beginPath();
+          ctx.moveTo(pad.kiri, py);
+          ctx.lineTo(pad.kiri + plotW, py);
+          ctx.stroke();
+        }
+        ctx.restore();
+
+        // Sumbu X dan Y utama berwarna kapur putih
+        ctx.save();
+        ctx.strokeStyle = 'rgba(245, 247, 248, 0.85)';
+        ctx.lineWidth = 2.2;
+        ctx.lineCap = 'round';
+
+        // Sumbu Y
+        ctx.beginPath();
+        ctx.moveTo(pad.kiri, pad.atas + plotH);
+        ctx.lineTo(pad.kiri, pad.atas - 6);
+        ctx.stroke();
+
+        // Sumbu X
+        ctx.beginPath();
+        ctx.moveTo(pad.kiri, pad.atas + plotH);
+        ctx.lineTo(pad.kiri + plotW + 8, pad.atas + plotH);
+        ctx.stroke();
+
+        // Panah kecil di ujung sumbu
+        ctx.beginPath();
+        ctx.moveTo(pad.kiri - 5, pad.atas + 1);
+        ctx.lineTo(pad.kiri, pad.atas - 7);
+        ctx.lineTo(pad.kiri + 5, pad.atas + 1);
+        ctx.stroke();
+
+        ctx.beginPath();
+        ctx.moveTo(pad.kiri + plotW + 1, pad.atas + plotH - 5);
+        ctx.lineTo(pad.kiri + plotW + 9, pad.atas + plotH);
+        ctx.lineTo(pad.kiri + plotW + 1, pad.atas + plotH + 5);
+        ctx.stroke();
+
+        // Label angka & nama sumbu
+        ctx.fillStyle = 'rgba(245, 247, 248, 0.85)';
+        ctx.font = '15px "Patrick Hand", cursive';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'top';
+
+        for (let gx = 0; gx <= xMax; gx++) {
+          ctx.fillText(String(gx), kePxX(gx), pad.atas + plotH + 8);
+        }
+        ctx.fillText('x', pad.kiri + plotW + 14, pad.atas + plotH - 8);
+
+        ctx.textAlign = 'right';
+        ctx.textBaseline = 'middle';
+        for (let gy = 1; gy <= yMax; gy++) {
+          ctx.fillText(String(gy), pad.kiri - 10, kePxY(gy));
+        }
+        ctx.textAlign = 'center';
+        ctx.fillText('y', pad.kiri - 16, pad.atas - 2);
+        ctx.restore();
+
+        return { kePxX, kePxY, pad, plotW, plotH };
+      }
+
+      // Menggambar arsiran diagonal bergaya goresan kapur di dalam area kliping
+      function gambarArsiranKapur(ctx, warna, jarak = 11) {
+        ctx.save();
+        ctx.strokeStyle = warna;
+        ctx.lineWidth = 1.4;
+        for (let i = -400; i < 900; i += jarak) {
+          ctx.beginPath();
+          ctx.moveTo(i, 0);
+          ctx.lineTo(i - 260, 420);
+          ctx.stroke();
+        }
+        ctx.restore();
+      }
+
+      // =====================================================================
+      // 3. MENGGAMBAR GRAFIK 1: PERSEGI PADA BIDANG KARTESIUS
+      // =====================================================================
+      function renderGrafikPersegi() {
+        const canvas = document.getElementById('canvasPersegi');
+        if (!canvas) return;
+
+        try {
+          const { ctx, lebar, tinggi } = siapkanCanvas(canvas);
+          const { kePxX, kePxY } = gambarBidangKartesius(ctx, lebar, tinggi, 5, 5);
+
+          // Persegi dari x = 1 ke x = 4 (lebar 3), dan y = 0 ke y = 3 (tinggi 3)
+          const x1 = kePxX(1);
+          const x2 = kePxX(4);
+          const y0 = kePxY(0);
+          const yTop = kePxY(3);
+          const rectW = x2 - x1;
+          const rectH = y0 - yTop;
+
+          // Isi transparan + arsiran kapur biru
+          ctx.save();
+          ctx.beginPath();
+          ctx.rect(x1, yTop, rectW, rectH);
+          ctx.fillStyle = 'rgba(125, 211, 252, 0.22)';
+          ctx.fill();
+          ctx.clip();
+          gambarArsiranKapur(ctx, 'rgba(125, 211, 252, 0.3)', 12);
+          ctx.restore();
+
+          // Garis tepi persegi tegas
+          ctx.save();
+          ctx.strokeStyle = '#7dd3fc';
+          ctx.lineWidth = 3;
+          ctx.strokeRect(x1, yTop, rectW, rectH);
+
+          // Label ukuran sisi atas (s = 3)
+          ctx.fillStyle = '#fde047';
+          ctx.font = 'bold 18px "Architects Daughter", cursive';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'bottom';
+          ctx.fillText('s = 3', x1 + rectW / 2, yTop - 10);
+
+          // Label ukuran sisi kanan (s = 3)
+          ctx.textAlign = 'left';
+          ctx.textBaseline = 'middle';
+          ctx.fillText('s = 3', x2 + 10, yTop + rectH / 2);
+
+          // Kotak label luas di tengah persegi
+          ctx.fillStyle = 'rgba(20, 24, 28, 0.85)';
+          ctx.strokeStyle = '#7dd3fc';
+          ctx.lineWidth = 1.5;
+          const boxW = 104;
+          const boxH = 38;
+          const bx = x1 + rectW / 2 - boxW / 2;
+          const by = yTop + rectH / 2 - boxH / 2;
+          ctx.beginPath();
+          ctx.roundRect(bx, by, boxW, boxH, 8);
+          ctx.fill();
+          ctx.stroke();
+
+          ctx.fillStyle = '#f5f7f8';
+          ctx.font = 'bold 18px "Patrick Hand", cursive';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText('L = 3 × 3 = 9', x1 + rectW / 2, yTop + rectH / 2 + 1);
+          ctx.restore();
+        } catch (err) {
+          console.error('Gagal menggambar Grafik 1 (Persegi):', err);
+        }
+      }
+
+      // =====================================================================
+      // 4. MENGGAMBAR GRAFIK 2: KURVA INTERAKTIF (1, 3, 9, ∞ PERSEGI PANJANG)
+      // =====================================================================
+      function renderGrafikKurva() {
+        const canvas = document.getElementById('canvasKurva');
+        if (!canvas) return;
+
+        try {
+          const { ctx, lebar, tinggi } = siapkanCanvas(canvas);
+          const { kePxX, kePxY } = gambarBidangKartesius(ctx, lebar, tinggi, 4.5, 5.5);
+
+          // A. Gambar persegi panjang (diskrit) atau arsiran penuh (kontinu)
+          if (modeAktif === '1' || modeAktif === '3' || modeAktif === '9') {
+            const n = parseInt(modeAktif, 10);
+            const dx = (B_BATAS - A_BATAS) / n;
+
+            for (let i = 0; i < n; i++) {
+              const xKiri = A_BATAS + i * dx;
+              const xKanan = xKiri + dx;
+              // Menggunakan nilai kanan f(xKanan) agar persegi panjang menutupi seluruh kurva
+              const tinggiKurva = fKurva(xKanan) * animasiProgress;
+
+              const pxKiri = kePxX(xKiri);
+              const pxKanan = kePxX(xKanan);
+              const pyBawah = kePxY(0);
+              const pyAtas = kePxY(tinggiKurva);
+
+              // Isi persegi panjang kapur kuning lembut
+              ctx.save();
+              ctx.fillStyle = 'rgba(253, 224, 71, 0.22)';
+              ctx.fillRect(pxKiri, pyAtas, pxKanan - pxKiri, pyBawah - pyAtas);
+
+              // Garis tepi persegi panjang
+              ctx.strokeStyle = '#fde047';
+              ctx.lineWidth = n === 9 ? 1.8 : 2.5;
+              ctx.strokeRect(pxKiri, pyAtas, pxKanan - pxKiri, pyBawah - pyAtas);
+              ctx.restore();
+
+              // Tampilkan label Δx pada persegi pertama (jika cukup lebar)
+              if (i === 0 && n <= 3 && animasiProgress > 0.7) {
+                ctx.save();
+                ctx.fillStyle = '#fdba74';
+                ctx.font = 'bold 16px "Patrick Hand", cursive';
+                ctx.textAlign = 'center';
+                ctx.fillText(
+                  `Δx = ${dx.toFixed(2).replace('.', ',')}`,
+                  (pxKiri + pxKanan) / 2,
+                  pyBawah - 10
+                );
+                ctx.restore();
+              }
+            }
+          } else if (modeAktif === 'inf') {
+            // Mode ∞: Daerah arsiran penuh mengikuti lengkungan kurva secara sempurna
+            const batasAnimasiX = A_BATAS + (B_BATAS - A_BATAS) * animasiProgress;
+
+            ctx.save();
+            ctx.beginPath();
+            ctx.moveTo(kePxX(A_BATAS), kePxY(0));
+            const steps = 160;
+            for (let s = 0; s <= steps; s++) {
+              const x = A_BATAS + ((batasAnimasiX - A_BATAS) * s) / steps;
+              ctx.lineTo(kePxX(x), kePxY(fKurva(x)));
+            }
+            ctx.lineTo(kePxX(batasAnimasiX), kePxY(0));
+            ctx.closePath();
+
+            ctx.fillStyle = 'rgba(134, 239, 172, 0.30)';
+            ctx.fill();
+            ctx.clip();
+            gambarArsiranKapur(ctx, 'rgba(134, 239, 172, 0.35)', 10);
+            ctx.restore();
+
+            // Garis batas kanan x = 4 saat selesai
+            if (animasiProgress > 0.95) {
+              ctx.save();
+              ctx.strokeStyle = '#86efac';
+              ctx.lineWidth = 2;
+              ctx.setLineDash([5, 4]);
+              ctx.beginPath();
+              ctx.moveTo(kePxX(B_BATAS), kePxY(0));
+              ctx.lineTo(kePxX(B_BATAS), kePxY(fKurva(B_BATAS)));
+              ctx.stroke();
+              ctx.restore();
+            }
+          }
+
+          // B. Gambar garis kurva utama f(x) di lapisan teratas agar selalu jelas
+          ctx.save();
+          ctx.strokeStyle = '#f5f7f8';
+          ctx.lineWidth = 3.2;
+          ctx.lineCap = 'round';
+          ctx.shadowColor = 'rgba(255, 255, 255, 0.35)';
+          ctx.shadowBlur = 4;
+
+          ctx.beginPath();
+          const jumlahTitik = 180;
+          for (let i = 0; i <= jumlahTitik; i++) {
+            const x = A_BATAS + ((B_BATAS - A_BATAS) * i) / jumlahTitik;
+            const y = fKurva(x);
+            const px = kePxX(x);
+            const py = kePxY(y);
+            if (i === 0) ctx.moveTo(px, py);
+            else ctx.lineTo(px, py);
+          }
+          ctx.stroke();
+
+          // Titik batas awal dan akhir pada kurva
+          [A_BATAS, B_BATAS].forEach((bx) => {
+            ctx.beginPath();
+            ctx.arc(kePxX(bx), kePxY(fKurva(bx)), 4.5, 0, Math.PI * 2);
+            ctx.fillStyle = modeAktif === 'inf' ? '#86efac' : '#fde047';
+            ctx.fill();
+          });
+
+          // Label fungsi di sudut atas kurva
+          ctx.shadowBlur = 0;
+          ctx.fillStyle = '#f5f7f8';
+          ctx.font = 'bold 16px "Architects Daughter", cursive';
+          ctx.textAlign = 'left';
+          ctx.fillText('f(x) = 0,25x² + 0,75', kePxX(0.2), kePxY(5.05));
+          ctx.restore();
+        } catch (err) {
+          console.error('Gagal menggambar Grafik 2 (Kurva):', err);
+        }
+      }
+
+      // =====================================================================
+      // 5. MEMPERBARUI INFORMASI MATEMATIKA & STATUS TOMBOL GRAFIK 2
+      // =====================================================================
+      function formatID(angka) {
+        return angka.toFixed(2).replace('.', ',');
+      }
+
+      function perbaruiStatusKurva(mode) {
+        const badgeMode = document.getElementById('badgeMode');
+        const teksDeltaX = document.getElementById('teksDeltaX');
+        const rumusDinamis = document.getElementById('rumusDinamis');
+        const infoGalat = document.getElementById('infoGalat');
+        const semuaTombol = document.querySelectorAll('.rect-btn');
+
+        // Reset gaya aktif semua tombol
+        semuaTombol.forEach((btn) => {
+          const isInf = btn.dataset.mode === 'inf';
+          btn.classList.remove(
+            'bg-chalkYellow',
+            'text-boardDark',
+            'border-chalkYellow',
+            'bg-chalkGreen',
+            'border-chalkGreen',
+            'shadow-lg'
+          );
+          if (isInf) {
+            btn.classList.add('bg-chalkGreen/10', 'text-chalkGreen', 'border-chalkGreen/60');
+          } else {
+            btn.classList.add('bg-white/5', 'text-chalkWhite', 'border-white/30');
+          }
+
+          if (btn.dataset.mode === mode) {
+            btn.classList.remove('bg-white/5', 'text-chalkWhite', 'bg-chalkGreen/10', 'text-chalkGreen');
+            if (isInf) {
+              btn.classList.add('bg-chalkGreen', 'text-boardDark', 'border-chalkGreen', 'shadow-lg');
+            } else {
+              btn.classList.add('bg-chalkYellow', 'text-boardDark', 'border-chalkYellow', 'shadow-lg');
+            }
+          }
+        });
+
+        if (mode === 'none') {
+          badgeMode.textContent = 'Mode: Kurva Kosong (Belum Dibagi)';
+          badgeMode.className = 'px-2.5 py-0.5 rounded-lg text-sm font-chalkHeading bg-white/10 text-chalkWhite';
+          teksDeltaX.textContent = 'Pilih tombol di atas ↑';
+          rumusDinamis.textContent = `Luas Eksak = ${formatID(LUAS_EKSAK)} satuan²`;
+          rumusDinamis.className = 'text-xl sm:text-2xl text-chalkYellow font-chalkHand';
+          infoGalat.textContent = 'Klik tombol untuk mulai mengisi luas kurva';
+          return;
+        }
+
+        if (mode === 'inf') {
+          badgeMode.textContent = 'Mode Kontinu: Integral (∫)';
+          badgeMode.className = 'px-2.5 py-0.5 rounded-lg text-sm font-chalkHeading bg-chalkGreen/20 text-chalkGreen border border-chalkGreen/50';
+          teksDeltaX.textContent = 'n = ∞  |  Δx → dx (sangat tipis)';
+          rumusDinamis.textContent = `∫ f(x) dx = ${formatID(LUAS_EKSAK)} satuan²`;
+          rumusDinamis.className = 'text-xl sm:text-2xl text-chalkGreen font-chalkHand';
+          infoGalat.textContent = 'Selisih (Error) = 0,00 — Menutupi kurva secara sempurna!';
+          return;
+        }
+
+        // Mode Diskrit: 1, 3, atau 9 persegi panjang (Upper / Right Riemann Sum)
+        const n = parseInt(mode, 10);
+        const dx = (B_BATAS - A_BATAS) / n;
+        let luasDiskrit = 0;
+        for (let i = 1; i <= n; i++) {
+          luasDiskrit += fKurva(A_BATAS + i * dx) * dx;
+        }
+        const error = Math.abs(luasDiskrit - LUAS_EKSAK);
+
+        badgeMode.textContent = `Mode Diskrit: Sigma (Σ) — ${n} Persegi Panjang`;
+        badgeMode.className = 'px-2.5 py-0.5 rounded-lg text-sm font-chalkHeading bg-chalkYellow/20 text-chalkYellow border border-chalkYellow/50';
+        teksDeltaX.textContent = `Lebar tiap kotak: Δx = ${formatID(dx)}`;
+        rumusDinamis.textContent = `Σ f(xᵢ)·Δx ≈ ${formatID(luasDiskrit)} satuan²`;
+        rumusDinamis.className = 'text-xl sm:text-2xl text-chalkYellow font-chalkHand';
+        infoGalat.textContent = `Luas asli: ${formatID(LUAS_EKSAK)} (Kelebihan luas: +${formatID(error)})`;
+      }
+
+      // Menjalankan animasi halus saat tombol kurva diklik
+      function pilihModeKurva(modeBaru) {
+        modeAktif = modeBaru;
+        perbaruiStatusKurva(modeBaru);
+
+        if (idFrameAnimasi) {
+          cancelAnimationFrame(idFrameAnimasi);
+        }
+
+        if (modeBaru === 'none') {
+          animasiProgress = 1;
+          renderGrafikKurva();
+          return;
+        }
+
+        animasiProgress = 0;
+        const durasiMs = modeBaru === 'inf' ? 520 : 340;
+        const waktuMulai = performance.now();
+
+        function langkahAnimasi(sekarang) {
+          const t = Math.min(1, (sekarang - waktuMulai) / durasiMs);
+          // Easing cubic out agar gerakan terasa natural
+          animasiProgress = 1 - Math.pow(1 - t, 3);
+          renderGrafikKurva();
+
+          if (t < 1) {
+            idFrameAnimasi = requestAnimationFrame(langkahAnimasi);
+          } else {
+            idFrameAnimasi = null;
+          }
+        }
+
+        idFrameAnimasi = requestAnimationFrame(langkahAnimasi);
+      }
+
+      // =====================================================================
+      // 6. EVENT LISTENERS (TOMBOL GRAFIK, RESIZE, DAN TOMBOL PEMBAHASAN)
+      // =====================================================================
+      function inisialisasi() {
+        // Pasang listener ke 4 tombol persegi panjang
+        document.querySelectorAll('.rect-btn').forEach((tombol) => {
+          tombol.addEventListener('click', () => {
+            pilihModeKurva(tombol.dataset.mode);
+          });
+        });
+
+        // Tombol reset kurva
+        const btnReset = document.getElementById('btnResetKurva');
+        if (btnReset) {
+          btnReset.addEventListener('click', () => pilihModeKurva('none'));
+        }
+
+        // Tombol 1-klik untuk menampilkan / menyembunyikan pembahasan 3 soal latihan
+        const btnPembahasan = document.getElementById('btnTogglePembahasan');
+        const panelPembahasan = document.getElementById('panelPembahasan');
+        const teksToggle = document.getElementById('teksTogglePembahasan');
+        const iconToggle = document.getElementById('iconTogglePembahasan');
+
+        if (btnPembahasan && panelPembahasan) {
+          btnPembahasan.addEventListener('click', () => {
+            const sedangTersembunyi = panelPembahasan.classList.contains('hidden');
+            if (sedangTersembunyi) {
+              panelPembahasan.classList.remove('hidden');
+              btnPembahasan.setAttribute('aria-expanded', 'true');
+              teksToggle.textContent = 'Sembunyikan Pembahasan';
+              iconToggle.textContent = '✕';
+              panelPembahasan.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+            } else {
+              panelPembahasan.classList.add('hidden');
+              btnPembahasan.setAttribute('aria-expanded', 'false');
+              teksToggle.textContent = 'Tampilkan Pembahasan & Hasil Akhir';
+              iconToggle.textContent = '👁';
+            }
+          });
+        }
+
+        // Render awal kedua grafik
+        renderGrafikPersegi();
+        renderGrafikKurva();
+
+        // Redraw otomatis jika ukuran layar/jendela berubah (responsif)
+        let timerResize = null;
+        window.addEventListener('resize', () => {
+          clearTimeout(timerResize);
+          timerResize = setTimeout(() => {
+            renderGrafikPersegi();
+            renderGrafikKurva();
+          }, 100);
+        });
+      }
+
+      // Jalankan setelah halaman & font siap
+      window.addEventListener('load', inisialisasi);
+    })();
+  </script>
+</body>
+</html>
